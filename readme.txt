@@ -2,16 +2,16 @@
 Contributors: easymebiz
 Tags: easyme, booking, online courses, events, subscriptions
 Requires at least: 3.7
-Tested up to: 4.8
-Stable tag: 1.0.2
+Tested up to: 5.4
+Stable tag: 1.0.4
  
 Connects your EasyMe account to Wordpress.
 
 == Description ==
 
-Connects your EasyMe account via OAuth2 and automatically embeds your custom javascript client code in your Web site.
+Connects your EasyMe account and automatically embeds your custom javascript client code in your Web site.
 
-"Magic" EasyMe links are still created in your EasyMe account under "settings" > "integration".
+Grab and insert "Magic" EasyMe links from the links tab of any product and your booking modal will open as a layer on top of your own design.
 
 The plugin will automatically update your embedded code, so once connected, you can forget about it.
 
@@ -25,15 +25,22 @@ To disconnect: Simply de-activate the plugin.
 
 = How do I insert sales links from EasyMe in my Wordpress page? =
 
-You pull the links you need from your EasyMe account - go to "Settings" > "Integrations" and get the links from part 3) in the widget
+You pull the links you need from your EasyMe account - go to the links tab of any product.
 
 = Can I insert clients from multiple EasyMe accounts in the same Wordpress installation? =
 
-Not at this time.
+Yes. However, only the "native" links will open inline - others will open in a new window.
 
 Questions answered by the sublime support at support@easyme.biz
 
 == Changelog ==
+
+= 1.0.4 =
+* Quickfix for bug in 1.0.3
+
+= 1.0.3 =
+* Fixed path issues with return_uri for wp.com hosted sites
+* Normalized protocols in return_uris
 
 = 1.0.2 =
 * More error handling on network problems

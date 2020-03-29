@@ -1,10 +1,10 @@
 <?php
 /*
 Plugin Name: EasyMe Connect
-Plugin URI: https://easyme.com/
+Plugin URI: https://easyme.dk/
 Description: Connect your EasyMe account to Wordpress and offer your services directly from your own Web site.
 Author: EasyMe
-Version: 1.0.2
+Version: 1.0.4
 Text Domain: easyme
 Domain Path: /lang
 */
@@ -77,8 +77,12 @@ class EasyMe {
         } elseif( array_key_exists('HTTPS', $_SERVER) && !empty($_SERVER['HTTPS'])) {
             $scheme = 'https';
         }
+
+        if(!in_array($scheme, ['http','https'])) {
+            $scheme = 'http';
+        }
         
-        $thisPage = $scheme . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['SCRIPT_NAME'] . '?page=' . self::$_menuSlug;
+        $thisPage = $scheme . '://' . $_SERVER['HTTP_HOST'] . '/wp-admin/tools.php?page=' . self::$_menuSlug;
 
         $qs = [
             'client_id' => 'easyme_connect_wp',
