@@ -1,9 +1,9 @@
 === EasyMe Connect ===
 Contributors: easymebiz
 Tags: easyme, booking, online courses, events, subscriptions
-Requires at least: 3.7
+Requires at least: 5.3
 Tested up to: 5.4
-Stable tag: 1.0.4
+Stable tag: 2.0.3
  
 Connects your EasyMe account to Wordpress.
 
@@ -17,7 +17,7 @@ The plugin will automatically update your embedded code, so once connected, you 
 
 == Installation ==
 
-To connect: Simply navigate to "Tools" > "EasyMe Connect", click the button and authorize the connection in your EasyMe account.
+To connect: Just activate the plugin, and you will be taken to your EasyMe account where you can authorize the connection.
 
 To disconnect: Simply de-activate the plugin.
 
@@ -27,13 +27,29 @@ To disconnect: Simply de-activate the plugin.
 
 You pull the links you need from your EasyMe account - go to the links tab of any product.
 
-= Can I insert clients from multiple EasyMe accounts in the same Wordpress installation? =
+NOTE: For calendar links, click the "configure calendar" button in the calendar.
 
-Yes. However, only the "native" links will open inline - others will open in a new window.
+= Can I insert sales links from multiple EasyMe accounts in the same Wordpress installation? =
+
+Yes. However, only links from the connected account  will open inline - others will open in a new window.
 
 Questions answered by the sublime support at support@easyme.biz
 
 == Changelog ==
+
+= 2.0.3 =
+* Implemented lazy initialization of sessions to avoid using them whenever possible.
+* Fixed race condition with token renewal.
+
+= 2.0.2 =
+* Minor bug fixes to the new 2x version
+
+= 2.0.1 =
+* Minor bug fixes to the new 2x version
+
+= 2.0.0 =
+* New access control mechanism. Restrict access to WP pages based on subscriptions and online courses in EasyMe
+* Control the primary color of the EasyMe sales widget directly in WordPress
 
 = 1.0.4 =
 * Quickfix for bug in 1.0.3
@@ -53,3 +69,7 @@ Questions answered by the sublime support at support@easyme.biz
 = 1.0.0 =
 * First version
 
+== Upgrade Notice ==
+
+= 2.0.3 =
+Get rid of those annoying prompts to reconnect the plugin.
