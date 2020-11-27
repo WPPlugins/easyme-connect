@@ -18,12 +18,6 @@ class Auth {
         add_action('save_post', [get_class(), 'saveMetaBox']);
 
         if(WP::isPro()) {
-
-            /*
-            if(!is_admin() && !wp_doing_cron() && FALSE === strpos($_SERVER['HTTP_USER_AGENT'], 'WordPress/') && FALSE === strpos($_SERVER['REQUEST_URI'], 'wp-json')) {
-                add_action('init', [get_class(), 'ensureSessionsEnabled']);
-            } 
-            */
             
             add_action('init', [get_class(), 'inspectRequest']);                    
             add_filter('the_content', [get_class(), 'filterContent'], PHP_INT_MAX, 1);

@@ -291,19 +291,24 @@ class WP {
 
     public static function getAccessToken() {
 
+        if(self::refreshTokenFailing()) {
+            return '# invalid refresh token #';
+        }
+        
         $lastTry = get_transient(self::EM_TOKEN_REFRESH_TRANSIENT);
 
         if(self::getSetting('access_token_expires') < ($_SERVER['REQUEST_TIME'] + 60) && (!$lastTry || $lastTry < strtotime('-1 hour'))) {
             $client = new OAuthClient('site');
             try {
                 set_transient(self::EM_TOKEN_REFRESH_TRANSIENT, time(), 30);
-                $token = $client->refreshToken(self::getSetting('refresh_token') . 'x');
+                $token = $client->refreshToken(self::getSetting('refresh_token'));
                 self::persistToken($token);
                 self::updateSetting(self::EM_TOKEN_REFRESH_FAILING_KEY, FALSE);
             } catch( Exception $ex ) {                
                 self::handleException($ex);                
                 if(in_array($ex->getCode(), ['401'])) {
                     self::updateSetting(self::EM_TOKEN_REFRESH_FAILING_KEY, time());
+                    self::removeSetting('refresh_token');
                 }
             }
         }
@@ -355,7 +360,7 @@ class WP {
         }        
 
         if(!$set['refresh_token']) {
-            return '<!-- EasyMe Connect: No valid access_token found -->';
+            return '<!-- EasyMe Connect: No valid refresh_token found -->';
         }
 
         $client = new OAuthClient('site');
@@ -368,21 +373,17 @@ class WP {
             self::updateSetting('client', $res['html']);
             self::updateSetting('client_expires', ($_SERVER['REQUEST_TIME'] + $res['ttl']));
 
-            $set = get_option(self::EM_OPTIONS_KEY);        
+            $set = get_option(self::EM_OPTIONS_KEY);
 
         } catch( Exception $ex ) {
             self::handleException($ex);
-            return '<!-- EasyMe Connect: Error when getting client JS from server -->';
+            $pre = "<!-- Error when getting client JS from server. Using cached version -->\n";
         }
         
-        return $set['client'];
+        return (isset($pre) ? $pre : '') . $set['client'];
         
     }
     
-    public static function addClient() {
-
-    }
-
     public static function loadTranslations() {
         load_plugin_textdomain('easyme', FALSE, basename(realpath(__DIR__ . '/../')) . '/lang/');
     }

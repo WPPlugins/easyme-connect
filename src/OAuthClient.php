@@ -205,7 +205,7 @@ class OAuthClient {
 
         if(200 != $http['response']['code']) {
             if(FALSE !== ($body = json_decode($http['body'], TRUE))) {
-                WP::handleException( new Exception($body['msg'], $http['response']['code']), TRUE );
+                WP::handleException( new Exception(($body['msg'] ? $body['msg'] : var_export($body, TRUE)), $http['response']['code']), TRUE );
             } else {
                 WP::handleException( new Exception($http['body'], $http['response']['code']), TRUE );
             }
