@@ -266,11 +266,13 @@ class WP {
         
     }
 
-    public static function isPro() {
-
+    public static function hasFeature($f) {
         $features = self::getSetting('site_features');
-        return (is_array($features) && in_array('WP_ADVANCED', $features));
-        
+        return (is_array($features) && in_array($f, $features));        
+    }
+    
+    public static function isPro() {
+        return self::hasFeature('WP_ADVANCED');
     }
     
     public static function isConnected() {
@@ -338,7 +340,7 @@ class WP {
         $client = new OAuthClient('site');
         $client->setAccessToken(self::getAccessToken());
         $info = $client->getTokenInfo();
-
+        
         foreach(['site', 'site_id', 'site_features', 'site_message'] as $f) {
             if(array_key_exists($f, $info)) {
                 WP::updateSetting($f, $info[ $f ]);
@@ -386,6 +388,27 @@ class WP {
     
     public static function loadTranslations() {
         load_plugin_textdomain('easyme', FALSE, basename(realpath(__DIR__ . '/../')) . '/lang/');
+    }
+
+    public static function loadWidgetJS() {
+
+        $cfg = [
+            'host' => 'wordpress',
+            'paths' => [
+                'token_deposit' => '/?' . http_build_query([WP::getActionKey() => 'persist-token']),
+                'logout' => '/?' . http_build_query([WP::getActionKey() => 'logout'])
+            ]
+        ];
+                
+        if(FALSE !== ($colors = self::getSetting('colors')) && is_array($colors) && array_key_exists('primary', $colors) && array_key_exists('hex', $colors['primary']) && $colors['primary']['hex']) {
+            $cfg['colors'] = [
+                'primary' => $colors['primary']
+            ];
+        }
+
+        $js = str_replace(['$cfg$'], [json_encode($cfg)], file_get_contents(__DIR__ . '/../assets/js/public.min.js'));
+        wp_add_inline_script('jquery', $js);
+
     }
 
     public static function getPluginData() {
@@ -472,21 +495,10 @@ class WP {
             add_action('admin_enqueue_scripts', [get_class(), 'initUI']);
             
         } else {
-            add_action('wp_footer', function() {
-                
-                echo self::getEasyMeClient();
-
-                if(FALSE !== ($colors = self::getSetting('colors')) && is_array($colors) && array_key_exists('primary', $colors) && array_key_exists('hex', $colors['primary']) && $colors['primary']['hex']) {
-
-                    self::loadTemplate('custom-js', [
-                        'colors' => [
-                            'primary' => $colors['primary']
-                        ]
-                    ]);
-                    
-                }
-                
+            add_action('wp_footer', function() {                
+                echo self::getEasyMeClient();                
             });
+            add_action( 'wp_enqueue_scripts', [get_class(), 'loadWidgetJS']);
         }        
 
         add_action('plugins_loaded', [get_class(), 'loadTranslations']);

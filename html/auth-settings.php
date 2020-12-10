@@ -31,6 +31,7 @@
    if(in_array($f['name'], ['access_blocked_no_access','access_logged_in_slug'])) {
        echo '<li><code>https://ezme.io/wp/logout</code>' . __('will become a link to log out', 'easyme') . '</li>';
        echo '<li><code>https://ezme.io/wp/user/name</code>' .  __('will become the name of the logged in user', 'easyme') . '</li>';
+       echo '<li><code>https://ezme.io/wp/user/profile</code>' .  __('will open a profile dialog for the user', 'easyme') . '</li>';       
    }
    ?>
           </ul>

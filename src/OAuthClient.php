@@ -39,6 +39,11 @@ class OAuthClient {
             $args['scope'] = 'connect-user-wp';            
             break;
 
+        case 'otp':
+            $args['client_id'] = 'easyme_connect_client';
+            $args['info_url'] = $base . '/connect/client/info';
+            break;
+
         default:
             throw new Exception('Invalid OAuth client type: ' . $type);
 
@@ -203,6 +208,10 @@ class OAuthClient {
 
         }
 
+        if(is_wp_error($http)) {
+            WP::handleException( new Exception($http->get_error_message(), $http->get_error_code()), TRUE );
+        }
+        
         if(200 != $http['response']['code']) {
             if(FALSE !== ($body = json_decode($http['body'], TRUE))) {
                 WP::handleException( new Exception(($body['msg'] ? $body['msg'] : var_export($body, TRUE)), $http['response']['code']), TRUE );

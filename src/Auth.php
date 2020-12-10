@@ -21,6 +21,8 @@ class Auth {
             
             add_action('init', [get_class(), 'inspectRequest']);                    
             add_filter('the_content', [get_class(), 'filterContent'], PHP_INT_MAX, 1);
+            add_filter('comments_array', [get_class(), 'filterComments'], PHP_INT_MAX, 1);
+            add_filter('comments_open', [get_class(), 'allowComments'], PHP_INT_MAX, 1);            
             add_filter('em_filter_content', [get_class(), 'emFilterContent']);        
 
             add_action('template_redirect', function() {
@@ -49,8 +51,11 @@ class Auth {
         self::preventCaching();
 
         if(!self::userIsLoggedIn()) {
-                
-            $content = nl2br(WP::getSetting('access_blocked_not_logged_in'));
+
+            $content = nl2br(WP::getSetting('access_blocked_not_logged_in'));            
+            if(WP::hasFeature('CLIENT_AUTH') && (is_single() || is_page())) {
+                $content .= '<a href="https://ezme.io/wp/autologin"></a>';
+            }
                 
         } else {
 
@@ -75,25 +80,58 @@ class Auth {
 
         return apply_filters('em_filter_content', $content);        
         
-    } 
+    }
+
+    /**
+     * @link https://developer.wordpress.org/reference/hooks/comments_array
+     */
+    public static function filterComments($array, $postID = NULL) {
+        return (!self::userIsLoggedIn() ? [] : $array);
+    }
+
+    /**
+     * @link https://developer.wordpress.org/reference/functions/comments_open/
+     */
+    public static function allowComments($allow) {
+
+        if(self::userIsLoggedIn()) {
+            return $allow;
+        }
+
+        return FALSE;
+
+    }
+    
+    public static function loadLoginJS() { 
+
+
+    }
 
     public static function emFilterContent($content) {
 
-        $login = 'https://ezme.io/wp/login';        
-        if(FALSE !== strstr($content, $login)) { 
-            
-            $oauth = new OAuthClient('client');
-            $url = $oauth->getAuthUrl([
-                'sid' => WP::getSetting('site_id')
-            ]);
+        $login = 'https://ezme.io/wp/login';
+        $profile = 'https://ezme.io/wp/profile';        
+        if(WP::hasFeature('CLIENT_AUTH')) {
+            if(self::userIsLoggedIn()) {
+                $content = str_replace($login, $profile, $content); 
+            }
+        } else {
 
-            $content = str_replace($login, $url, $content);
+            if(FALSE !== strstr($content, $login)) { 
             
-        }
+                $oauth = new OAuthClient('client');
+                $url = $oauth->getAuthUrl([
+                    'sid' => WP::getSetting('site_id')
+                ]);
 
-        $logout = 'https://ezme.io/wp/logout';        
-        if(FALSE !== strstr($content, $logout)) {
-            $content = str_replace($logout, get_site_url() . '?' . http_build_query([WP::getActionKey() => 'logout']), $content);            
+                $content = str_replace($login, $url, $content);
+            
+            }
+
+            $logout = 'https://ezme.io/wp/logout';        
+            if(FALSE !== strstr($content, $logout)) {
+                $content = str_replace($logout, get_site_url() . '?' . http_build_query([WP::getActionKey() => 'logout']), $content);            
+            }
         }
 
         $username = 'https://ezme.io/wp/user/name';
@@ -172,7 +210,7 @@ class Auth {
             WP::loadTemplate('auth-metabox', [
                 'isPro' => WP::isPro(),
                 'subs' => array_filter($oauth->get('/service/subscription'), function($sub) {
-                    return ('ACTIVE' == $sub['state'] && in_array($sub['login'], ['BEFORE_PURCHASE','AFTER_PURCHASE']));
+                    return ('ACTIVE' == $sub['state'] && (WP::hasFeature('CLIENT_AUTH') || in_array($sub['login'], ['BEFORE_PURCHASE','AFTER_PURCHASE'])));
                 }),
                 'subs_checked' => (array_key_exists('subscriptions', $control) && is_array($control['subscriptions']) ? $control['subscriptions'] : []),
                 'courses' => $oauth->get('/service/online-product'),
@@ -221,6 +259,11 @@ class Auth {
 
         if(FALSE !== ($at = self::getSessionValue('access_token'))) {
 
+            // never refresh server side
+            if(WP::hasFeature('CLIENT_AUTH')) {
+                return TRUE;
+            }
+            
             if(array_key_exists('expires', $at) && $at['expires'] > strtotime('+1 minute')) {
                 // no need to refresh token yet
                 return TRUE;
@@ -251,20 +294,36 @@ class Auth {
     }
 
     private static function persistAccessToken($token) {
-        $token['expires'] = ($_SERVER['REQUEST_TIME'] + $token['expires_in']);
+        if(!$token['expires'] && $token['expires_in']) {
+            $token['expires'] = ($_SERVER['REQUEST_TIME'] + $token['expires_in']);
+        }
         self::setSessionValue('access_token', $token);
         self::setSessionValue('logged_in', TRUE);                
     }
     
     private static function refreshUserInfo() {
 
-        $oauth = new OAuthClient('client');
+        if(FALSE !== ($lastRefresh = self::getSessionValue('last_refresh')) && (time() - $lastRefresh < 600) ) {
+            return;
+        }
+
+        if(WP::hasFeature('CLIENT_AUTH')) {
+            $oauth = new OAuthClient('otp');
+        } else {
+            $oauth = new OAuthClient('client');
+        }
         $oauth->setAccessToken(self::getSessionValue('access_token')['access_token']);
         
         $user = $oauth->getTokenInfo();
 
+        if(WP::hasFeature('CLIENT_AUTH')) {
+            $user['subscriptions'] = $oauth->get('/connect/client/subscriptions');
+            $user['online_products'] = $oauth->get('/connect/client/online-products');            
+        }
+        
         self::setSessionValue('name', $user['name']);
-        self::setSessionValue('email', $user['email']);                                    
+        self::setSessionValue('email', $user['email']);
+        self::setSessionValue('last_refresh', time());        
 
         foreach(self::$_userAssetTypes as $type) {
             $has = [];
@@ -273,7 +332,7 @@ class Auth {
                     $has[] = $a['id'];
                 }
             }
-            self::setSessionValue($type, array_map('intval', array_unique($has)));                                
+            self::setSessionValue($type, array_map('intval', array_unique($has)));
         }
         
     }
@@ -330,6 +389,15 @@ class Auth {
             
             switch(filter_input(INPUT_GET, WP::getActionKey())) {
 
+            case 'persist-token':
+                $token = [
+                    'access_token' => filter_input(INPUT_POST, 'access_token'),
+                    'expires' => filter_input(INPUT_POST, 'expires')
+                ];
+                self::persistAccessToken($token);
+                self::refreshUserInfo();                        
+                break;
+                
             case 'oauth-return':
 
                 if(OAuthClient::getState() != filter_input(INPUT_GET, 'state')) {
