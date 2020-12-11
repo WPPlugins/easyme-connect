@@ -137,7 +137,7 @@ class OAuthClient {
     }
 
     public function refreshToken($token) {
-        
+
         $token = $this->post($this->_clientArgs['access_token_uri'], [
             'grant_type' => 'refresh_token',
             'refresh_token' => $token,
@@ -214,7 +214,14 @@ class OAuthClient {
         
         if(200 != $http['response']['code']) {
             if(FALSE !== ($body = json_decode($http['body'], TRUE))) {
-                WP::handleException( new Exception(($body['msg'] ? $body['msg'] : var_export($body, TRUE)), $http['response']['code']), TRUE );
+                if($body['msg']) {
+                    $msg = $body['msg'];
+                } elseif($body['message']) {
+                    $msg = $body['message'];
+                } else {
+                    $msg = $http['body'];
+                }
+                WP::handleException( new Exception($msg, $http['response']['code']), TRUE );
             } else {
                 WP::handleException( new Exception($http['body'], $http['response']['code']), TRUE );
             }

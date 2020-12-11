@@ -8,7 +8,6 @@ class WP {
 
     const EM_OPTIONS_KEY = 'easyme_connect_options';
     const EM_ACTIVATION_TRANSIENT = 'easyme_redirect_to_activation';
-    const EM_TOKEN_REFRESH_TRANSIENT = 'easyme_getting_token';
     const EM_TOKEN_REFRESH_FAILING_KEY = 'token_refresh_failed';
     
     public static $_menuSlugs = [
@@ -297,16 +296,13 @@ class WP {
             return '# invalid refresh token #';
         }
         
-        $lastTry = get_transient(self::EM_TOKEN_REFRESH_TRANSIENT);
-
-        if(self::getSetting('access_token_expires') < ($_SERVER['REQUEST_TIME'] + 60) && (!$lastTry || $lastTry < strtotime('-1 hour'))) {
+        if(self::getSetting('access_token_expires') < ($_SERVER['REQUEST_TIME'] + 60)) {
             $client = new OAuthClient('site');
             try {
-                set_transient(self::EM_TOKEN_REFRESH_TRANSIENT, time(), 30);
                 $token = $client->refreshToken(self::getSetting('refresh_token'));
                 self::persistToken($token);
                 self::updateSetting(self::EM_TOKEN_REFRESH_FAILING_KEY, FALSE);
-            } catch( Exception $ex ) {                
+            } catch( Exception $ex ) {
                 self::handleException($ex);                
                 if(in_array($ex->getCode(), ['401'])) {
                     self::updateSetting(self::EM_TOKEN_REFRESH_FAILING_KEY, time());
@@ -315,10 +311,6 @@ class WP {
             }
         }
 
-        if($lastTry) {
-            delete_transient(self::EM_TOKEN_REFRESH_TRANSIENT);
-        }
-        
         return self::getSetting('access_token');
         
     }
@@ -396,7 +388,8 @@ class WP {
             'host' => 'wordpress',
             'paths' => [
                 'token_deposit' => '/?' . http_build_query([WP::getActionKey() => 'persist-token']),
-                'logout' => '/?' . http_build_query([WP::getActionKey() => 'logout'])
+                'logout' => '/?' . http_build_query([WP::getActionKey() => 'logout']),
+                'client_refresh' => '/?' . http_build_query([WP::getActionKey() => 'client-refresh'])
             ]
         ];
                 

@@ -250,7 +250,7 @@ class Auth {
             }
 
         }
-        
+
         return $retVal;
         
     }
@@ -301,9 +301,9 @@ class Auth {
         self::setSessionValue('logged_in', TRUE);                
     }
     
-    private static function refreshUserInfo() {
+    private static function refreshUserInfo($force = FALSE) {
 
-        if(FALSE !== ($lastRefresh = self::getSessionValue('last_refresh')) && (time() - $lastRefresh < 600) ) {
+        if(FALSE !== ($lastRefresh = self::getSessionValue('last_refresh')) && (time() - $lastRefresh < 600) && TRUE !== $force) {
             return;
         }
 
@@ -329,6 +329,9 @@ class Auth {
             $has = [];
             if(sizeof($user[ $type ]) > 0) {
                 foreach($user[ $type ] as $a) {
+                    if(WP::hasFeature('CLIENT_AUTH') && 'subscriptions' == $type) {
+                        $a['id'] = $a['plan_id'];
+                    } 
                     $has[] = $a['id'];
                 }
             }
@@ -389,6 +392,10 @@ class Auth {
             
             switch(filter_input(INPUT_GET, WP::getActionKey())) {
 
+            case 'client-refresh':
+                self::refreshUserInfo(TRUE);                        
+                break;
+                
             case 'persist-token':
                 $token = [
                     'access_token' => filter_input(INPUT_POST, 'access_token'),
