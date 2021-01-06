@@ -78,7 +78,7 @@ class WP {
             $client->revokeToken();
 
         } catch( Exception $ex ) {
-            self::handleException($ex);
+            self::handleException($ex); 
         }
 
         self::deleteToken();
@@ -87,6 +87,33 @@ class WP {
 
     public static function easymeUninstall() {
         delete_option(self::EM_OPTIONS_KEY);
+    }
+
+    public static function checkForOAuthCode() {
+        
+        if(array_key_exists('code', $_GET)) {
+
+            try {
+                $client = new OAuthClient('site');                    
+                $token = $client->handleAuthCodeReturn();
+                self::persistToken($token);
+
+                // caches the client
+                self::getEasyMeClient();                                    
+
+                /**
+                 * Redirect to a clean URL to avoid provoking a CSRF exception if user refreshes page
+                 */
+                wp_redirect(admin_url('admin.php?' . http_build_query(['page' => self::$_menuSlugs['main']])));
+
+            } catch (Exception $ex) {
+                if(400 !== $ex->getCode()) {
+                    throw $ex;
+                }
+            }
+            
+        }
+
     }
 
     /**
@@ -184,17 +211,7 @@ class WP {
             'colors' => self::getSetting('colors'),
             'connected' => FALSE
         ];
-                
-        if(array_key_exists('code', $_GET)) {
-
-            $token = $client->handleAuthCodeReturn();
-            self::persistToken($token);
-            
-            // caches the client
-            self::getEasyMeClient();
-                                    
-        }
-        
+                        
         if(self::isConnected()) {
 
             $_page['connected'] = TRUE;
@@ -343,7 +360,7 @@ class WP {
     private static function deleteToken() {
         self::updateSetting('access_token', FALSE);        
     }
-    
+
     
     private static function getEasyMeClient() {
 
@@ -460,7 +477,13 @@ class WP {
         if(self::onPluginPage()) {
             wp_enqueue_style('wp-color-picker');
             wp_enqueue_script('ezme-admin-js', plugins_url('../assets/js/admin.js', __FILE__), ['wp-color-picker'], FALSE, TRUE);            
-        }        
+        }
+
+        wp_register_style('s2css', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css');
+        wp_enqueue_style('s2css');
+        
+        wp_register_script('s2', 'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js', ['jquery'], FALSE, TRUE);
+        wp_enqueue_script('s2');
         
     }
     
@@ -474,6 +497,8 @@ class WP {
             
             add_action('admin_menu', [get_class(), 'addMenu']);
 
+            add_action('admin_init', [get_class(), 'checkForOAuthCode']);
+            
             if(!self::isConnected() && self::needsPostActivation()) {
                 add_action('admin_init', [get_class(), 'easymePostActivation']);
             }

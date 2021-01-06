@@ -10,7 +10,7 @@ class Auth {
     const EM_SESSION_KEY = '__easyme';
     const EM_SESSION_LAST_URL_KEY = 'last_url';
 
-    private static $_userAssetTypes = ['subscriptions', 'online_products'];
+    private static $_userAssetTypes = ['subscriptions', 'online_products', 'tags'];
     
     public static function init() {
 
@@ -43,7 +43,7 @@ class Auth {
         $post = get_post();        
 
         $control = get_post_meta($post->ID, self::EM_AUTH_META_KEY, TRUE);
-        
+
         if(!is_array($control) || 1 > sizeof($control) || current_user_can('administrator')) {
             return apply_filters('em_filter_content', $content);
         }
@@ -52,23 +52,17 @@ class Auth {
 
         if(!self::userIsLoggedIn()) {
 
-            $content = nl2br(WP::getSetting('access_blocked_not_logged_in'));            
+            $content = nl2br(WP::getSetting('access_blocked_not_logged_in'));
+
+            /* don't auto login just yet
             if(WP::hasFeature('CLIENT_AUTH') && (is_single() || is_page())) {
                 $content .= '<a href="https://ezme.io/wp/autologin"></a>';
             }
+            */
                 
         } else {
 
-            $assets = self::getUserAssets();
-
-            $hasAccess = FALSE;
-            foreach(self::$_userAssetTypes as $type) {
-                if(array_key_exists($type, $assets) && array_key_exists($type, $control) && sizeof(array_intersect($control[ $type ], $assets[ $type ])) > 0) {
-                    $hasAccess = TRUE;
-                }
-            }
-
-            if(!$hasAccess) {
+            if(!self::hasAccessToPost($post->ID)) {
                 $content = nl2br(WP::getSetting('access_blocked_no_access'));
             }
 
@@ -82,11 +76,47 @@ class Auth {
         
     }
 
+    private static function hasAccessToPost($postID) {
+
+        $control = get_post_meta($postID, self::EM_AUTH_META_KEY, TRUE);
+        
+        if(!is_array($control) || 1 > sizeof($control) || current_user_can('administrator')) {
+            return TRUE;
+        }
+
+        if(!self::userIsLoggedIn()) {
+            return FALSE;
+        }
+
+        $assets = self::getUserAssets();
+
+        $hasAccess = FALSE;
+        foreach(self::$_userAssetTypes as $type) {
+            if(array_key_exists($type, $assets) && array_key_exists($type, $control) && sizeof(array_intersect($control[ $type ], $assets[ $type ])) > 0) {
+                return TRUE;
+            }
+        }
+
+        return FALSE;
+
+    }
+    
     /**
      * @link https://developer.wordpress.org/reference/hooks/comments_array
      */
     public static function filterComments($array, $postID = NULL) {
-        return (!self::userIsLoggedIn() ? [] : $array);
+
+        if(!self::userIsLoggedIn()) {
+            return [];
+        }
+        
+        $post = get_post();
+        if(NULL === $postID && is_a($post, 'WP_Post')) {
+            $postID = $post->ID;
+        }
+
+        return (self::hasAccessToPost($postID) ? $array : []);
+        
     }
 
     /**
@@ -95,18 +125,16 @@ class Auth {
     public static function allowComments($allow) {
 
         if(self::userIsLoggedIn()) {
-            return $allow;
+            $post = get_post();
+            if(is_a($post, 'WP_Post') && self::hasAccessToPost($post->ID)) {
+                return $allow;
+            }
         }
 
         return FALSE;
 
     }
     
-    public static function loadLoginJS() { 
-
-
-    }
-
     public static function emFilterContent($content) {
 
         $login = 'https://ezme.io/wp/login';
@@ -156,7 +184,10 @@ class Auth {
     }
     
     public static function saveMetaBox($postID) {
-        
+
+
+        //if ( defined('DOING_AUTOSAVE') && DOING_AUTOSAVE ) return $postID;
+ 
         /** 
          * Don't accidently clear out permissions in case the connection was lost
          * or if the metabox wasn't submitted for any other reason
@@ -169,7 +200,7 @@ class Auth {
         foreach(self::$_userAssetTypes as $type) {
             $checked = filter_input(INPUT_POST, $type, FILTER_DEFAULT, FILTER_REQUIRE_ARRAY);
             if(is_array($checked) && sizeof($checked) > 0) {
-                $control[ $type ] = array_keys($checked);
+                $control[ $type ] = array_values($checked);
             }
         }
         
@@ -207,16 +238,43 @@ class Auth {
                 $control = [];
             }
 
-            WP::loadTemplate('auth-metabox', [
+            $tplArgs = [
                 'isPro' => WP::isPro(),
+                'nonce' => wp_create_nonce(self::EM_AUTH_META_KEY . $post->ID),
                 'subs' => array_filter($oauth->get('/service/subscription'), function($sub) {
                     return ('ACTIVE' == $sub['state'] && (WP::hasFeature('CLIENT_AUTH') || in_array($sub['login'], ['BEFORE_PURCHASE','AFTER_PURCHASE'])));
                 }),
-                'subs_checked' => (array_key_exists('subscriptions', $control) && is_array($control['subscriptions']) ? $control['subscriptions'] : []),
                 'courses' => $oauth->get('/service/online-product'),
-                'courses_checked' => (array_key_exists('online_products', $control) && is_array($control['online_products']) ? $control['online_products'] : []),
-                'nonce' => wp_create_nonce(self::EM_AUTH_META_KEY . $post->ID)
-            ]);            
+                'tags' => $oauth->get('/service/tag')                
+            ];
+
+            foreach(['subs' => 'subscriptions', 'courses' => 'online_products', 'tags' => 'tags'] as $short => $long) {
+                
+                array_walk($tplArgs[ $short ], function(&$v) use($control, $long, $short) {
+
+                    switch($short) {
+
+                    case 'tags':
+                        $title = $v['label'];
+                        break;
+
+                    default:
+                        $title = $v['title'];
+
+                    }
+                    
+                    $v = [
+                        'id' => $v['id'],
+                        'text' => $title,
+                        'selected' => (array_key_exists($long, $control) && is_array($control[$long]) && in_array($v['id'], $control[$long])),
+                        'disabled' => !WP::isPro()
+                    ];
+                    
+                });
+
+            }
+            
+            WP::loadTemplate('auth-metabox', $tplArgs);
 
         } catch ( Exception $ex ) {
 
@@ -329,8 +387,19 @@ class Auth {
             $has = [];
             if(sizeof($user[ $type ]) > 0) {
                 foreach($user[ $type ] as $a) {
-                    if(WP::hasFeature('CLIENT_AUTH') && 'subscriptions' == $type) {
-                        $a['id'] = $a['plan_id'];
+                    if(WP::hasFeature('CLIENT_AUTH')) {
+
+                        switch($type) {
+                            
+                        case 'subscriptions':
+                            $a['id'] = $a['plan_id'];
+                            break;
+
+                        case 'tags':
+                            $a = ['id' => $a];
+                            break;
+                        }
+                        
                     } 
                     $has[] = $a['id'];
                 }

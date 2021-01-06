@@ -112,8 +112,7 @@ class OAuthClient {
     public function handleAuthCodeReturn() {
 
         if(self::getState() != filter_input(INPUT_GET, 'state')) {
-            // nicer message?
-            throw new Exception('CSRF attack?');
+            throw new Exception('Invalid state. Possible CSRF attack.', 400);
         }
         
         $token = $this->getAccessToken([

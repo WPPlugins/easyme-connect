@@ -1,16 +1,19 @@
+# Copyright (C) 2021 EasyMe
+# This file is distributed under the same license as the EasyMe Connect plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: EasyMe Connect\n"
+"Project-Id-Version: EasyMe Connect 2.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easyme\n"
-"POT-Creation-Date: 2020-12-10T13:28:25+01:00\n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: EasyMe Support <support@easyme.biz>\n"
-"Language: da_DK\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2021-01-06T22:52:08+01:00\n"
+"PO-Revision-Date: 2021-01-06 23:16+0100\n"
 "X-Generator: Poedit 2.4.2\n"
+"X-Domain: easyme\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: da_DK\n"
 
 #. Plugin Name of the plugin
 msgid "EasyMe Connect"
@@ -21,12 +24,8 @@ msgid "https://easyme.dk/"
 msgstr "https://easyme.dk/"
 
 #. Description of the plugin
-msgid ""
-"Connect your EasyMe account to Wordpress and offer your services directly "
-"from your own Web site."
-msgstr ""
-"Forbind din EasyMe-konto til Wordpress og lav salg direkte fra din egen "
-"hjemmeside."
+msgid "Connect your EasyMe account to Wordpress and offer your services directly from your own Web site."
+msgstr "Forbind din EasyMe-konto til Wordpress og lav salg direkte fra din egen hjemmeside."
 
 #. Author of the plugin
 msgid "EasyMe"
@@ -48,17 +47,13 @@ msgstr "Kræv ét af disse online kurser"
 msgid "There are no online courses in your EasyMe account."
 msgstr "Du har ingen online kurser i din EasyMe-konto."
 
-#: html/auth-settings.php:5 src/Auth.php:189
+#: html/auth-settings.php:5 src/Auth.php:189 src/Auth.php:223
 msgid "EasyMe Access Control"
 msgstr "EasyMe adgangskontrol"
 
 #: html/auth-settings.php:7
-msgid ""
-"On this page you configure the messages to display to users when the are not "
-"logged in or do not have access to the content, based on their purchases."
-msgstr ""
-"På denne side kan du skrive dine egne tekster, som folk ser når de ikke er "
-"logget ind, eller ikke har adgang til det indhold de prøver at tilgå."
+msgid "On this page you configure the messages to display to users when the are not logged in or do not have access to the content, based on their purchases."
+msgstr "På denne side kan du skrive dine egne tekster, som folk ser når de ikke er logget ind, eller ikke har adgang til det indhold de prøver at tilgå."
 
 #: html/auth-settings.php:29
 msgid "will become a link to log in"
@@ -97,12 +92,8 @@ msgid "Never"
 msgstr "Aldrig"
 
 #: html/main.php:9
-msgid ""
-"Click the button below to authorize Wordpress to connect to your EasyMe "
-"account"
-msgstr ""
-"Tryk på knappen herunder for at give Wordpress tilladelse til at snakke med "
-"din EasyMe-konto"
+msgid "Click the button below to authorize Wordpress to connect to your EasyMe account"
+msgstr "Tryk på knappen herunder for at give Wordpress tilladelse til at snakke med din EasyMe-konto"
 
 #: html/main.php:13
 msgid "Connect to EasyMe"
@@ -121,17 +112,11 @@ msgid "How to use sales links"
 msgstr "Sådan bruger du salgslinks"
 
 #: html/main.php:33
-msgid ""
-"Now you can pull out <a href=\"%s\" target=\"_blank\">sales links</a> from "
-"your EasyMe account (the link pane of all products) and insert them here in "
-"Wordpress."
-msgstr ""
-"Nu kan du hive salgslinks ud fra din EasyMe-konto (fanen links af alle "
-"produkter) og indsætte dem hvor du ønsker på dine Wordpress-sider."
+msgid "Now you can pull out <a href=\"%s\" target=\"_blank\">sales links</a> from your EasyMe account (the link pane of all products) and insert them here in Wordpress."
+msgstr "Nu kan du hive salgslinks ud fra din EasyMe-konto (fanen links af alle produkter) og indsætte dem hvor du ønsker på dine Wordpress-sider."
 
 #: html/main.php:37
-msgid ""
-"You can also choose the color of buttons and links in the EasyMe widget:"
+msgid "You can also choose the color of buttons and links in the EasyMe widget:"
 msgstr "Du kan også selv vælge farven på knapper og links i salgsdialogen:"
 
 #: html/main.php:42
@@ -142,115 +127,96 @@ msgstr "Gem farve"
 msgid "How to lock down content with EasyMe"
 msgstr "Sådan låser du dit indhold med EasyMe"
 
-#: src/Auth.php:225
+#: src/Auth.php:225 src/Auth.php:286
 msgid "Could not connect to EasyMe Server - check your connection."
 msgstr "Kunne ikke forbinde til EasyMe - check om du stadig er forbundet."
 
-#: src/Auth.php:226
+#: src/Auth.php:226 src/Auth.php:287
 msgid "Error message was: %s"
 msgstr "Fejlen var: %s"
 
 #. Translators: Error message when the oauth state parameter returning from the server does not match the one in current session.
-#: src/Auth.php:405
+#: src/Auth.php:405 src/Auth.php:486
 msgid "Invalid state parameter - have you disabled cookies?"
 msgstr "Ugyldig state - har du slået cookies fra i din browser?"
 
-#: src/Auth.php:406
+#: src/Auth.php:406 src/Auth.php:487
 msgid "Back to page"
 msgstr "Tilbage til siden"
 
-#: src/WP.php:113
+#: src/WP.php:113 src/WP.php:139
 msgid "EasyMe Settings"
 msgstr "EasyMe Indstillinger"
 
-#: src/WP.php:114
+#: src/WP.php:114 src/WP.php:140
 msgid "Access control"
 msgstr "Adgangskontrol"
 
-#: src/WP.php:128
+#: src/WP.php:128 src/WP.php:154
 msgid "Message when not logged in"
 msgstr "Besked når man ikke er logget ind"
 
-#: src/WP.php:132
+#: src/WP.php:132 src/WP.php:158
 msgid "Message when logged in but no access"
 msgstr "Besked når man er logget ind men ikke har adgang"
 
-#: src/WP.php:136
+#: src/WP.php:136 src/WP.php:162
 msgid "One-liner showing your login name"
 msgstr "En enkelt linje i toppen af alle sider, når folk er logget ind"
 
-#: src/WP.php:450
+#: src/WP.php:450 src/WP.php:460
 msgid "EasyMe Connect "
 msgstr "EasyMe Connect "
 
-#: src/WP.php:517
-msgid ""
-"Your connection to EasyMe has gone stale - please <a href=\"%s\">re-connect</"
-"a>"
-msgstr ""
-"Din forbindelse til EasyMe er udløbet - du skal lige <a href=\"%s\">gen-"
-"forbinde</a>"
+#: src/WP.php:517 src/WP.php:535
+msgid "Your connection to EasyMe has gone stale - please <a href=\"%s\">re-connect</a>"
+msgstr "Din forbindelse til EasyMe er udløbet - du skal lige <a href=\"%s\">gen-forbinde</a>"
 
-#: src/WP.php:529
-msgid ""
-"You still need to <a href=\"%s\">connect Wordpress to your EasyMe account</"
-"a> before you are ready to use the plugin"
-msgstr ""
-"Du skal stadig lige <a href=\"%s\">forbinde din Wordpress med EasyMe</a> for "
-"at få sparket dit nye plugin helt igang"
+#: src/WP.php:529 src/WP.php:547
+msgid "You still need to <a href=\"%s\">connect Wordpress to your EasyMe account</a> before you are ready to use the plugin"
+msgstr "Du skal stadig lige <a href=\"%s\">forbinde din Wordpress med EasyMe</a> for at få sparket dit nye plugin helt igang"
 
-#: src/WP.php:552
-msgid ""
-"With <a href=\"%s\" target=\"_blank\">WordPress PRO</a> you can restrict "
-"access to your WordPress content based on subscriptions and online courses "
-"in EasyMe."
-msgstr ""
-"Med <a href=\"%s\" target=\"_blank\">WordPress PRO</a> kan du begrænse "
-"adgangen til indhold i WordPress udfra folks køb af abonnementer og online "
-"kurser i EasyMe."
+#: src/WP.php:552 src/WP.php:570
+msgid "With <a href=\"%s\" target=\"_blank\">WordPress PRO</a> you can restrict access to your WordPress content based on subscriptions and online courses in EasyMe."
+msgstr "Med <a href=\"%s\" target=\"_blank\">WordPress PRO</a> kan du begrænse adgangen til indhold i WordPress udfra folks køb af abonnementer og online kurser i EasyMe."
 
-#: src/WP.php:553
+#: src/WP.php:553 src/WP.php:571
 msgid "You have access to <a href=\"%s\" target=\"_blank\">WordPress PRO</a>"
 msgstr "Du har adgang til <a href=\"%s\" target=\"_blank\">WordPress PRO</a>"
 
-#: src/WP.php:554
-msgid ""
-"You do not have access to <a href=\"%s\" target=\"_blank\">WordPress PRO</a>"
-msgstr ""
-"Du har ikke adgang til <a href=\"%s\" target=\"_blank\">WordPress PRO</a>"
+#: src/WP.php:554 src/WP.php:572
+msgid "You do not have access to <a href=\"%s\" target=\"_blank\">WordPress PRO</a>"
+msgstr "Du har ikke adgang til <a href=\"%s\" target=\"_blank\">WordPress PRO</a>"
 
-#: src/WP.php:555
+#: src/WP.php:555 src/WP.php:573
 msgid "Your settings are saved"
 msgstr "Dine indstillinger er gemt"
 
-#: src/WP.php:577
-msgid ""
-"You need to <a href=\"https://ezme.io/wp/login\">log in</a> to access this "
-"content."
-msgstr ""
-"Du skal <a href=\"https://ezme.io/wp/login\">logge ind</a> for at få adgang "
-"til dette indhold."
+#: src/WP.php:577 src/WP.php:595
+msgid "You need to <a href=\"https://ezme.io/wp/login\">log in</a> to access this content."
+msgstr "Du skal <a href=\"https://ezme.io/wp/login\">logge ind</a> for at få adgang til dette indhold."
 
-#: src/WP.php:578
+#: src/WP.php:578 src/WP.php:596
 msgid "You do not have access to this content."
 msgstr "Du har ikke adgang til dette indhold."
 
 #. Translators: Inline message in posts when the user is logged in with EasyMe.
-#: src/WP.php:580
-msgid ""
-"<p style=\"text-align:right; font-style:italic; font-size: 80%; margin:0 "
-"padding: 0\">You are logged in as https://ezme.io/wp/user/name | <a href="
-"\"https://ezme.io/wp/logout\">log out</a></p>"
-msgstr ""
-"<p style=\"text-align:right; font-style:italic; font-size: 80%; margin:0 "
-"padding: 0\">Du er logget ind som https://ezme.io/wp/user/name | <a href="
-"\"https://ezme.io/wp/logout\">log ud</a></p>"
+#: src/WP.php:580 src/WP.php:598
+msgid "<p style=\"text-align:right; font-style:italic; font-size: 80%; margin:0 padding: 0\">You are logged in as https://ezme.io/wp/user/name | <a href=\"https://ezme.io/wp/logout\">log out</a></p>"
+msgstr "<p style=\"text-align:right; font-style:italic; font-size: 80%; margin:0 padding: 0\">Du er logget ind som https://ezme.io/wp/user/name | <a href=\"https://ezme.io/wp/logout\">log ud</a></p>"
 
-#~ msgid "You are logged in as %1$s | <a href=\"%2$s\">log out</a>"
-#~ msgstr "Du er logget ind som %1$s | <a href=\"%2$s\">log ud</a>"
+#: html/auth-metabox.php:63
+msgid "Client must have at least one of"
+msgstr "Klienten skal have mindst én af disse for at få adgang"
 
-#~ msgid ""
-#~ "You must run PHP version 5.4.0 or newer for the EasyMe Connect plugin to "
-#~ "work"
-#~ msgstr ""
-#~ "Du skal køre PHP i version 5.4.0 eller nyere for at bruge dette plugin"
+#: html/auth-metabox.php:66
+msgid "Tags"
+msgstr "Tags"
+
+#: html/auth-metabox.php:71
+msgid "Subscriptions"
+msgstr "Abonnementer"
+
+#: html/auth-metabox.php:76
+msgid "Online courses"
+msgstr "Online kurser"
