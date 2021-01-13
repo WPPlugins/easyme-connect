@@ -385,7 +385,7 @@ class Auth {
 
         foreach(self::$_userAssetTypes as $type) {
             $has = [];
-            if(sizeof($user[ $type ]) > 0) {
+            if(is_array($user) && array_key_exists($type, $user) && sizeof($user[ $type ]) > 0) {
                 foreach($user[ $type ] as $a) {
                     if(WP::hasFeature('CLIENT_AUTH')) {
 
