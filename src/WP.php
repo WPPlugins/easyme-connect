@@ -12,7 +12,8 @@ class WP {
     
     public static $_menuSlugs = [
         'main' => 'easyme',
-        'settings' => 'easyme-settings'
+        'settings' => 'easyme-settings',
+        'settings-etc' => 'easyme-settings-etc'
     ];
 
     public static function loadTemplate($tpl, $vars = []) {
@@ -142,6 +143,15 @@ class WP {
             self::$_menuSlugs['settings'],
             [get_class(), '_settingsMenu']            
         );
+
+        add_submenu_page(
+            self::$_menuSlugs['main'],
+            __('EasyMe Settings', 'easyme'),
+            __('Other', 'easyme'),
+            'manage_options',
+            self::$_menuSlugs['settings-etc'],
+            [get_class(), '_etcMenu']            
+        );
         
     }
 
@@ -201,6 +211,34 @@ class WP {
 
         self::loadTemplate('auth-settings', $_page);            
         
+    }
+
+    public static function _etcMenu() {
+
+        $opts = ['widget_include_option'];
+        
+        if('POST' == strtoupper($_SERVER['REQUEST_METHOD'])) {           
+
+            foreach($opts as $o) {
+                if(array_key_exists($o, $_POST)) {
+                    self::updateSetting($o, filter_input(INPUT_POST, $o));
+                }
+            }
+
+            self::showNotice(self::getSharedI18N()['SETTINGS_SAVED'], 'success');
+
+        }
+        
+        $_page = [
+            'submit_url' => admin_url('admin.php?' . http_build_query(['page' => self::$_menuSlugs['settings-etc']]))
+        ];
+
+        foreach($opts as $o) {
+            $_page[ $o ] = self::getSetting($o);
+        }
+            
+        self::loadTemplate('etc-settings', $_page);                    
+
     }
     
     public static function _connectMenu() {
@@ -364,6 +402,24 @@ class WP {
     
     private static function getEasyMeClient() {
 
+        if('EZME' == self::getSetting('widget_include_option')) {
+            
+            $post = get_post();        
+
+            $includeWidget = (1 === preg_match('!https://((dev|stage)\.){0,1}ezme.io/!', $post->post_content));
+
+            if(!$includeWidget && WP::isPro()) {
+                // check for access control - don't omit widget if found
+                $control = get_post_meta($post->ID, Auth::EM_AUTH_META_KEY, TRUE);
+                $includeWidget = (is_array($control) && 0 < sizeof($control));
+            }
+            
+            if(!$includeWidget) {
+                return '<!-- not including easyme widget on this page due to settings -->';
+            }
+            
+        }
+        
         $set = get_option(self::EM_OPTIONS_KEY);
 
         if(is_array($set) && array_key_exists('client_expires', $set) && $set['client_expires'] > $_SERVER['REQUEST_TIME']) {
@@ -591,7 +647,8 @@ class WP {
 
     private static function _getDefaultSettings() {
 
-        return [            
+        return [
+            'widget_include_option' => 'ALL',
             'access_blocked_not_logged_in' => __('You need to <a href="https://ezme.io/wp/login">log in</a> to access this content.', 'easyme'),
             'access_blocked_no_access' =>  __('You do not have access to this content.', 'easyme'),
             /* Translators: Inline message in posts when the user is logged in with EasyMe. */
