@@ -9,7 +9,7 @@ jQuery(document).ready(function() {
 	var _lr = function() {
 	    return _em.util.ensureLogin({
 		callback: function() {
-		    window.location.reload();
+		    window.location.reload(true);
 		}
 	    });
 	};
@@ -22,17 +22,20 @@ jQuery(document).ready(function() {
 	
 	jQuery("a[href='https://ezme.io/wp/login']").on('click', function(e) {
 	    e.preventDefault();
-	    _lr();	
+	    _lr();
+	    return false;
 	});
 
 	jQuery("a[href='https://ezme.io/wp/profile']").on('click', function(e) {
 	    e.preventDefault();
-	    _em.profile.open();	
+	    _em.profile.open();
+	    return false;
 	});
 
 	jQuery("a[href='https://ezme.io/wp/logout']").on('click', function(e) {
 	    e.preventDefault();
-	    _em.oauth.logout(); 
+	    _em.oauth.logout();
+	    return false;
 	});
 
     });

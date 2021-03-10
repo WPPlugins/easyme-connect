@@ -406,7 +406,7 @@ class WP {
             
             $post = get_post();        
 
-            $includeWidget = (1 === preg_match('!https://((dev|stage)\.){0,1}ezme.io/!', $post->post_content));
+            $includeWidget = (1 === preg_match('!((dev|stage)\.){0,1}ezme.io!', $post->post_content));
 
             if(!$includeWidget && WP::isPro()) {
                 // check for access control - don't omit widget if found
