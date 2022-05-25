@@ -208,7 +208,7 @@ class OAuthClient {
         }
 
         if(is_wp_error($http)) {
-            WP::handleException( new Exception($http->get_error_message(), $http->get_error_code()), TRUE );
+            WP::handleException( new Exception($http->get_error_message()), TRUE );
         }
         
         if(200 != $http['response']['code']) {

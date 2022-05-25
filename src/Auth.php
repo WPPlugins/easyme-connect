@@ -76,6 +76,14 @@ class Auth {
         
     }
 
+    private static function postIsAccessControlled($postID) {
+
+        $control = get_post_meta($postID, self::EM_AUTH_META_KEY, TRUE);
+        
+        return (is_array($control) && 0 < sizeof($control));
+        
+    }
+        
     private static function hasAccessToPost($postID) {
 
         $control = get_post_meta($postID, self::EM_AUTH_META_KEY, TRUE);
@@ -124,14 +132,13 @@ class Auth {
      */
     public static function allowComments($allow) {
 
-        if(self::userIsLoggedIn()) {
-            $post = get_post();
-            if(is_a($post, 'WP_Post') && self::hasAccessToPost($post->ID)) {
-                return $allow;
-            }
+        $post = get_post();
+        
+        if(is_a($post, 'WP_Post') && self::postIsAccessControlled($post->ID)) {
+            return (self::hasAccessToPost($post->ID) ? $allow : FALSE);
         }
 
-        return FALSE;
+        return $allow;
 
     }
     
