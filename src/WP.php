@@ -256,7 +256,7 @@ class WP {
             
             $_page['submit_url'] = admin_url('admin.php?' . http_build_query(['page' => self::$_menuSlugs['main']]));
 
-            if('POST' == $_SERVER['REQUEST_METHOD']) {
+            if('POST' == strtoupper($_SERVER['REQUEST_METHOD'])) {
 
                 $colors = self::getSetting('colors');
                 
@@ -663,8 +663,19 @@ class WP {
 
     }
 
-    public static function getEasyMeServer() {
-        return (array_key_exists('EM_SERVER', $_SERVER) ? $_SERVER['EM_SERVER'] : 'https://secure.easyme.biz');
+    public static function getEasyMeServer($type = 'api') {
+
+        switch($type) {
+
+        case 'oauth':
+            return (array_key_exists('EM_OAUTH_SERVER', $_SERVER) ? $_SERVER['EM_OAUTH_SERVER'] : 'https://oauth.easyme.com');
+            break;
+            
+        case 'api':
+        default:
+            return (array_key_exists('EM_API_SERVER', $_SERVER) ? $_SERVER['EM_API_SERVER'] : 'https://api.easyme.com');
+        }
+        
     }
     
     public static function handleException(Exception $ex, $throw = FALSE) {

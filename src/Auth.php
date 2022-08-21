@@ -54,12 +54,6 @@ class Auth {
 
             $content = nl2br(WP::getSetting('access_blocked_not_logged_in'));
 
-            /* don't auto login just yet
-            if(WP::hasFeature('CLIENT_AUTH') && (is_single() || is_page())) {
-                $content .= '<a href="https://ezme.io/wp/autologin"></a>';
-            }
-            */
-                
         } else {
 
             if(!self::hasAccessToPost($post->ID)) {
@@ -146,27 +140,9 @@ class Auth {
 
         $login = 'https://ezme.io/wp/login';
         $profile = 'https://ezme.io/wp/profile';        
-        if(WP::hasFeature('CLIENT_AUTH')) {
-            if(self::userIsLoggedIn()) {
-                $content = str_replace($login, $profile, $content); 
-            }
-        } else {
-
-            if(FALSE !== strstr($content, $login)) { 
-            
-                $oauth = new OAuthClient('client');
-                $url = $oauth->getAuthUrl([
-                    'sid' => WP::getSetting('site_id')
-                ]);
-
-                $content = str_replace($login, $url, $content);
-            
-            }
-
-            $logout = 'https://ezme.io/wp/logout';        
-            if(FALSE !== strstr($content, $logout)) {
-                $content = str_replace($logout, get_site_url() . '?' . http_build_query([WP::getActionKey() => 'logout']), $content);            
-            }
+        
+        if(self::userIsLoggedIn()) {
+            $content = str_replace($login, $profile, $content); 
         }
 
         $username = 'https://ezme.io/wp/user/name';
@@ -248,11 +224,11 @@ class Auth {
             $tplArgs = [
                 'isPro' => WP::isPro(),
                 'nonce' => wp_create_nonce(self::EM_AUTH_META_KEY . $post->ID),
-                'subs' => array_filter($oauth->get('/service/subscription'), function($sub) {
-                    return ('ACTIVE' == $sub['state'] && (WP::hasFeature('CLIENT_AUTH') || in_array($sub['login'], ['BEFORE_PURCHASE','AFTER_PURCHASE'])));
+                'subs' => array_filter($oauth->get('/subscription'), function($sub) {
+                    return ('ACTIVE' == $sub['state']);
                 }),
-                'courses' => $oauth->get('/service/online-product'),
-                'tags' => $oauth->get('/service/tag')                
+                'courses' => $oauth->get('/online-product'),
+                'tags' => $oauth->get('/tag')                
             ];
 
             foreach(['subs' => 'subscriptions', 'courses' => 'online_products', 'tags' => 'tags'] as $short => $long) {
@@ -323,33 +299,7 @@ class Auth {
     private static function hasValidUserAccessToken() {
 
         if(FALSE !== ($at = self::getSessionValue('access_token'))) {
-
-            // never refresh server side
-            if(WP::hasFeature('CLIENT_AUTH')) {
-                return TRUE;
-            }
-            
-            if(array_key_exists('expires', $at) && $at['expires'] > strtotime('+1 minute')) {
-                // no need to refresh token yet
-                return TRUE;
-            }
-
-            try {
-
-                $oauth = new OAuthClient('client');
-                
-                $token = $oauth->refreshToken($at['refresh_token']);
-                
-                self::persistAccessToken($token);
-
-                self::refreshUserInfo();
-                
-                return TRUE;
-                
-            } catch( Exception $ex ) {
-                WP::handleException($ex);                            
-            }
-
+            return TRUE;
         }
 
         self::logout();
@@ -372,19 +322,13 @@ class Auth {
             return;
         }
 
-        if(WP::hasFeature('CLIENT_AUTH')) {
-            $oauth = new OAuthClient('otp');
-        } else {
-            $oauth = new OAuthClient('client');
-        }
+        $oauth = new OAuthClient('otp');
         $oauth->setAccessToken(self::getSessionValue('access_token')['access_token']);
         
         $user = $oauth->getTokenInfo();
 
-        if(WP::hasFeature('CLIENT_AUTH')) {
-            $user['subscriptions'] = $oauth->get('/connect/client/subscriptions');
-            $user['online_products'] = $oauth->get('/connect/client/online-products');            
-        }
+        $user['subscriptions'] = $oauth->get('/connect/client/subscriptions');
+        $user['online_products'] = $oauth->get('/connect/client/online-products');            
         
         self::setSessionValue('name', $user['name']);
         self::setSessionValue('email', $user['email']);
@@ -394,20 +338,18 @@ class Auth {
             $has = [];
             if(is_array($user) && array_key_exists($type, $user) && sizeof($user[ $type ]) > 0) {
                 foreach($user[ $type ] as $a) {
-                    if(WP::hasFeature('CLIENT_AUTH')) {
 
-                        switch($type) {
+                    switch($type) {
                             
-                        case 'subscriptions':
-                            $a['id'] = $a['plan_id'];
-                            break;
+                    case 'subscriptions':
+                        $a['id'] = $a['plan_id'];
+                        break;
 
-                        case 'tags':
-                            $a = ['id' => $a];
-                            break;
-                        }
-                        
-                    } 
+                    case 'tags':
+                        $a = ['id' => $a];
+                        break;
+                    }                        
+
                     $has[] = $a['id'];
                 }
             }
@@ -425,7 +367,7 @@ class Auth {
     
     private static function getSession() {
         self::ensureSessionsEnabled();
-        return (array_key_exists(self::EM_SESSION_KEY, $_SESSION) ? (json_decode($_SESSION[ self::EM_SESSION_KEY ], TRUE) ?: []) : []);
+        return (is_array($_SESSION) && array_key_exists(self::EM_SESSION_KEY, $_SESSION) ? (json_decode($_SESSION[ self::EM_SESSION_KEY ], TRUE) ?: []) : []);
     }
     
     public static function setSessionValue($key, $value) {
@@ -445,19 +387,7 @@ class Auth {
     }
 
     public static function logout() {
-
-        try {
-            
-            $oauth = new OAuthClient('client');
-            $oauth->setAccessToken(self::getSessionValue('access_token')['access_token']);            
-            $oauth->revokeToken();
-
-        } catch( Exception $ex ) {
-            WP::handleException($ex);                                        
-        }
-
-        $_SESSION[ self::EM_SESSION_KEY ] = FALSE;
-        
+        $_SESSION[ self::EM_SESSION_KEY ] = FALSE;        
     }
 
     public static function inspectRequest() {
@@ -479,35 +409,6 @@ class Auth {
                 ];
                 self::persistAccessToken($token);
                 self::refreshUserInfo();                        
-                break;
-                
-            case 'oauth-return':
-
-                if(OAuthClient::getState() != filter_input(INPUT_GET, 'state')) {
-                    /* Translators: Error message when the oauth state parameter returning from the server does not match the one in current session. */
-                    wp_die(__('Invalid state parameter - have you disabled cookies?', 'easyme'), NULL, [
-                        'link_text' => __('Back to page', 'easyme'),
-                        'link_url' => (self::getSessionValue(self::EM_SESSION_LAST_URL_KEY) ?: '/')
-                    ]);
-                }
-                
-                $client = new OAuthClient('client');
-                $token = $client->getAccessToken([
-                    'grant_type' => 'authorization_code',
-                    'code' => filter_input(INPUT_GET, 'code')
-                ]);
-
-                self::persistAccessToken($token);
-
-                self::refreshUserInfo();        
-
-                if(FALSE !== ($url = self::getSessionValue(self::EM_SESSION_LAST_URL_KEY))) {
-                    wp_redirect($url);
-                } else {
-                    wp_redirect('/');
-                }
-                exit;
-                
                 break;
 
             case 'logout':

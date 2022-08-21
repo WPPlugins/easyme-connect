@@ -7,41 +7,34 @@ use Exception;
 class OAuthClient {
 
     const EM_OAUTH_STATE_KEY = 'oauthstate';
-    const EM_OAUTH_STATE_EXPIRES_KEY = 'oauthstate_time_set';        
+    const EM_OAUTH_STATE_EXPIRES_KEY = 'oauthstate_time_set';
+    const EM_OAUTH_OPENID_CONFIG = 'oauth_openid_config';
 
     private $_clientArgs = [];
     private $_accessToken = NULL;
 
     public function __construct($type) {
 
-        $base = WP::getEasyMeServer();
-        
+        $cfg = self::getOpenIdConfig();
+
         $args = [
-            'access_token_uri' => $base . '/connect/oauth/access_token',
-            'revoke_uri' => $base . '/connect/oauth/token_revoke'
+            'access_token_uri' => $cfg['token_endpoint'],
+            'revoke_uri' => $cfg['revocation_endpoint']
         ];
         
         switch($type) {
 
         case 'site':
             $args['client_id'] = 'easyme_connect_wp';
-            $args['auth_url'] = $base . '/connect/oauth/authorize';
+            $args['auth_url'] = $cfg['authorization_endpoint'];
             $args['redirect_uri'] = admin_url('admin.php?' . http_build_query(['page' => WP::$_menuSlugs['main']]));
-            $args['info_url'] = $base . '/connect/oauth/token_info';
+            $args['info_url'] = WP::getEasyMeServer('api') . '/wp/info';
             $args['scope'] = 'connect-wp';
             break;
-
-        case 'client':
-            $args['client_id'] = 'easyme_connect_user';
-            $args['auth_url'] = $base . '/connect/oauth/sso/authorize';
-            $args['redirect_uri'] = get_site_url() . '/?' . http_build_query([WP::getActionKey() => 'oauth-return']);
-            $args['info_url'] = $base . '/connect/oauth/sso/userinfo';
-            $args['scope'] = 'connect-user-wp';            
-            break;
-
+            
         case 'otp':
             $args['client_id'] = 'easyme_connect_client';
-            $args['info_url'] = $base . '/connect/client/info';
+            $args['info_url'] = WP::getEasyMeServer('api') . '/connect/client/info';
             break;
 
         default:
@@ -56,8 +49,6 @@ class OAuthClient {
     public function setAccessToken($token) {
         $this->_accessToken = $token;
     }
-
-
     
     public function getAuthUrl($args = []) {
 
@@ -126,7 +117,7 @@ class OAuthClient {
 
     }
 
-    public function getAccesstoken($args) {
+    public function getAccessToken($args) {
         
         $args['client_id'] = $this->_clientArgs['client_id'];
         $args['redirect_uri'] = $this->_clientArgs['redirect_uri'];
@@ -160,6 +151,27 @@ class OAuthClient {
         return $this->sendRequest('get', $path, $args);
     }
 
+    private function getOpenIdConfig() {
+
+        $trs = get_transient(self::EM_OAUTH_OPENID_CONFIG);
+        
+        if(empty($trs) || FALSE === ($cfg = json_decode($trs, TRUE))) {
+
+            $http = wp_remote_get(WP::getEasyMeServer('oauth') . '/.well-known/openid-configuration');
+            if(is_wp_error($http) || FALSE === ($body = json_decode($http['body'], TRUE))) {
+                WP::handleException( new Exception($http->get_error_message()), TRUE );
+            }
+
+            set_transient(self::EM_OAUTH_OPENID_CONFIG, $http['body'], 86400);
+
+            return self::getOpenIdConfig();
+            
+        }
+
+        return $cfg;
+        
+    }
+    
     private function getHeaders() {
 
         global $wp_version;
@@ -210,7 +222,7 @@ class OAuthClient {
         if(is_wp_error($http)) {
             WP::handleException( new Exception($http->get_error_message()), TRUE );
         }
-        
+
         if(200 != $http['response']['code']) {
             if(FALSE !== ($body = json_decode($http['body'], TRUE))) {
                 if($body['msg']) {

@@ -3,7 +3,7 @@ Contributors: easymebiz
 Tags: easyme, booking, online courses, events, subscriptions
 Requires at least: 5.3
 Tested up to: 6.0
-Stable tag: 2.2.4
+Stable tag: 3.0.0
  
 Connects your EasyMe account to Wordpress.
 
@@ -36,6 +36,11 @@ Yes. However, only links from the connected account  will open inline - others w
 Questions answered by the sublime support at support@easyme.biz
 
 == Changelog ==
+
+= 3.0.0 =
+* Updated to OpenID endpoints
+* Removed a lot of old conditionals for unsupported features
+* Solved conflicts with EasyMe JS client and various theme builders
 
 = 2.2.4 =
 * Bug fixes
