@@ -382,12 +382,16 @@ class Auth {
     public static function getSessionValue($key) {
 
         $sess = self::getSession();
+        
         return (array_key_exists($key, $sess) ? $sess[ $key ] : FALSE);
         
     }
 
     public static function logout() {
-        $_SESSION[ self::EM_SESSION_KEY ] = FALSE;        
+        
+        self::ensureSessionsEnabled();        
+        $_SESSION[ self::EM_SESSION_KEY ] = FALSE;
+        
     }
 
     public static function inspectRequest() {
