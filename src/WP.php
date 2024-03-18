@@ -617,7 +617,7 @@ class WP {
     }
 
     private static function getProUrl() {
-        return 'https://help.easyme.dk/da/articles/3940899-wordpress-pro';
+        return 'https://secure.easyme.biz/admin/app/#/help/article/13';
     }
     
     private static function getSharedI18N() {
