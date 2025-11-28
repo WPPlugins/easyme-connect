@@ -14,16 +14,16 @@ class Auth {
     
     public static function init() {
 
-        add_action('add_meta_boxes', [get_class(), 'addMetaBox']);
-        add_action('save_post', [get_class(), 'saveMetaBox']);
+        add_action('add_meta_boxes', [__CLASS__, 'addMetaBox']);
+        add_action('save_post', [__CLASS__, 'saveMetaBox']);
 
         if(WP::isPro()) {
             
-            add_action('init', [get_class(), 'inspectRequest']);                    
-            add_filter('the_content', [get_class(), 'filterContent'], PHP_INT_MAX, 1);
-            add_filter('comments_array', [get_class(), 'filterComments'], PHP_INT_MAX, 1);
-            add_filter('comments_open', [get_class(), 'allowComments'], PHP_INT_MAX, 1);            
-            add_filter('em_filter_content', [get_class(), 'emFilterContent']);        
+            add_action('init', [__CLASS__, 'inspectRequest']);                    
+            add_filter('the_content', [__CLASS__, 'filterContent'], PHP_INT_MAX, 1);
+            add_filter('comments_array', [__CLASS__, 'filterComments'], PHP_INT_MAX, 1);
+            add_filter('comments_open', [__CLASS__, 'allowComments'], PHP_INT_MAX, 1);            
+            add_filter('em_filter_content', [__CLASS__, 'emFilterContent']);        
 
             add_action('template_redirect', function() {
                 if(array_key_exists('REQUEST_URI', $_SERVER)) {
@@ -201,7 +201,7 @@ class Auth {
             add_meta_box(
                 'easyme_access_control',
                 __('EasyMe Access Control', 'easyme'),
-                [get_class(), 'getMetaContent'],
+                [__CLASS__, 'getMetaContent'],
                 $type,
                 'side');
         }
