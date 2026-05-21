@@ -11,8 +11,9 @@
 </div>
 
 <form method="post" action="<?php echo $_page['submit_url']; ?>" id="easyme-settings-form">
+  <?php wp_nonce_field('easyme_save_auth_settings', 'easyme_auth_settings_nonce'); ?>
 
-  <?php 
+  <?php
    foreach($_page['fields'] as $f) {
    ?>
 

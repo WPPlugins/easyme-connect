@@ -17,7 +17,7 @@
       
       <div class="notice notice-success">
 	<p>
-	  <?php _e('You are connected to this EasyMe account', 'easyme'); ?>: <strong><?php echo $_page['site']; ?></strong>
+	  <?php _e('You are connected to this EasyMe account', 'easyme'); ?>: <strong><?php echo esc_attr($_page['site']); ?></strong>
 	</p>
       </div>
 
@@ -37,9 +37,10 @@
 	<?php _e('You can also choose the color of buttons and links in the EasyMe widget:', 'easyme'); ?>
       </p>
       <form action="<?php echo $_page['submit_url']; ?>" method="post">
-        <input type="text" class="ezme-color-picker" name="primary_color" value="<?php echo $_page['colors']['primary']['hex']; ?>">
+        <?php wp_nonce_field('easyme_save_colors', 'easyme_colors_nonce'); ?>
+        <input type="text" class="ezme-color-picker" name="primary_color" value="<?php echo esc_attr($_page['colors']['primary']['hex']); ?>">
 	<input type="hidden" name="primary_color_hsl">
-	<button type="submit" class="button button-primary"><?php _e('Save color', 'easyme'); ?></button>	
+	<button type="submit" class="button button-primary"><?php _e('Save color', 'easyme'); ?></button>
       </form>
 
       <h2><?php _e('How to lock down content with EasyMe', 'easyme'); ?></h2>

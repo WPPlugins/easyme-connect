@@ -1,4 +1,5 @@
 <form method="post" action="<?php echo $_page['submit_url']; ?>">
+  <?php wp_nonce_field('easyme_save_etc_settings', 'easyme_etc_settings_nonce'); ?>
   <div class="wrap">  
     <div class="postbox">
 

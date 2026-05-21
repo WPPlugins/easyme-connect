@@ -2,9 +2,9 @@
 Contributors: easymebiz
 Tags: easyme, booking, online courses, events, subscriptions
 Requires at least: 7.0
-Tested up to: 6.9
-Stable tag: 3.0.3
- 
+Tested up to: 7.0
+Stable tag: 3.0.4
+
 Connects your EasyMe account to Wordpress.
 
 == Description ==
@@ -36,6 +36,10 @@ Yes. However, only links from the connected account  will open inline - others w
 Questions answered by the sublime support at support@easyme.biz
 
 == Changelog ==
+
+= 3.0.4 =
+* Added CSRF protection to admin settings forms
+* Rewrote some input/output sanitaztion
 
 = 3.0.3 =
 * Prepared for allowing Apple Pay directly on the site via the EasyMe JS client

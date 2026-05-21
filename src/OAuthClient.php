@@ -236,18 +236,15 @@ class OAuthClient {
         }
 
         if(200 != $http['response']['code']) {
-            if(FALSE !== ($body = json_decode($http['body'], TRUE))) {
-                if($body['msg']) {
-                    $msg = $body['msg'];
-                } elseif($body['message']) {
-                    $msg = $body['message'];
-                } else {
-                    $msg = $http['body'];
-                }
-                WP::handleException( new Exception($msg, $http['response']['code']), TRUE );
+            $body = json_decode($http['body'], TRUE);
+            if(is_array($body) && !empty($body['msg'])) {
+                $msg = $body['msg'];
+            } elseif(is_array($body) && !empty($body['message'])) {
+                $msg = $body['message'];
             } else {
-                WP::handleException( new Exception($http['body'], $http['response']['code']), TRUE );
+                $msg = !empty($http['body']) ? $http['body'] : 'HTTP ' . $http['response']['code'] . ' ' . $http['response']['message'] . ' from ' . $url;
             }
+            WP::handleException( new Exception($msg, $http['response']['code']), TRUE );
         }
         
         return (!empty($http['body']) ? json_decode($http['body'], TRUE) : NULL);

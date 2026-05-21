@@ -198,8 +198,10 @@ class WP
 
         if (array_key_exists($keys[0], $_POST) || array_key_exists($keys[1], $_POST)) {
 
+            check_admin_referer('easyme_save_auth_settings', 'easyme_auth_settings_nonce');
+
             foreach ($keys as $s) {
-                $value = filter_input(INPUT_POST, $s);
+                $value = wp_kses_post(filter_input(INPUT_POST, $s));
                 self::updateSetting($s, $value);
             }
 
@@ -231,8 +233,11 @@ class WP
 
         if ('POST' == strtoupper($_SERVER['REQUEST_METHOD'])) {
 
+            check_admin_referer('easyme_save_etc_settings', 'easyme_etc_settings_nonce');
+
+            $allowed_widget_options = ['ALL', 'EZME'];
             foreach ($opts as $o) {
-                if (array_key_exists($o, $_POST)) {
+                if (array_key_exists($o, $_POST) && in_array(filter_input(INPUT_POST, $o), $allowed_widget_options, true)) {
                     self::updateSetting($o, filter_input(INPUT_POST, $o));
                 }
             }
@@ -271,15 +276,17 @@ class WP
 
             if ('POST' == strtoupper($_SERVER['REQUEST_METHOD'])) {
 
+                check_admin_referer('easyme_save_colors', 'easyme_colors_nonce');
+
                 $colors = self::getSetting('colors');
 
-                if (!filter_input(INPUT_POST, 'primary_color')) {
+                if (!sanitize_hex_color(filter_input(INPUT_POST, 'primary_color'))) {
                     self::removeSetting('colors');
                     $colors = self::_getDefaultSettings()['colors'];
                 } else {
 
                     $colors['primary'] = [
-                        'hex' => filter_input(INPUT_POST, 'primary_color'),
+                        'hex' => sanitize_hex_color(filter_input(INPUT_POST, 'primary_color')),
                         'hsl' => []
                     ];
 
