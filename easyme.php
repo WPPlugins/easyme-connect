@@ -4,7 +4,7 @@ Plugin Name: EasyMe Connect
 Plugin URI: https://easyme.dk/
 Description: Connect your EasyMe account to Wordpress and offer your services directly from your own Web site.
 Author: EasyMe
-Version: 3.0.4
+Version: 3.0.5
 Requires PHP: 7.0
 Requires at least: 5.3
 Text Domain: easyme

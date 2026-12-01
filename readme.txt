@@ -2,8 +2,8 @@
 Contributors: easymebiz
 Tags: easyme, booking, online courses, events, subscriptions
 Requires at least: 7.0
-Tested up to: 7.0
-Stable tag: 3.0.4
+Tested up to: 7.2
+Stable tag: 3.0.5
 
 Connects your EasyMe account to Wordpress.
 
@@ -37,9 +37,15 @@ Questions answered by the sublime support at support@easyme.biz
 
 == Changelog ==
 
+= 3.0.5 =
+* Added support for connect widget v4. Docs for interacting with v4: https://widget.easyme.com/v4/doc
+* Bug fixes
+
 = 3.0.4 =
-* Added CSRF protection to admin settings forms
-* Rewrote some input/output sanitaztion
+* Added CSRF protection (nonces) to all admin settings forms
+* Added input sanitization for color, editor, and widget settings
+* Added output escaping in admin templates
+* Fixed error handling for non-JSON API responses
 
 = 3.0.3 =
 * Prepared for allowing Apple Pay directly on the site via the EasyMe JS client

@@ -436,7 +436,13 @@ class WP
     private static function getEasyMeClient()
     {
 
-        if ('EZME' == self::getSetting('widget_include_option')) {
+        $set = get_option(self::EM_OPTIONS_KEY);
+
+        // widget_include_option isolates the v3 widget from site CSS/JS conflicts; v4 runs in a shadow
+        // DOM and doesn't share jQuery, so the gate doesn't apply once we know the site is on v4.
+        $cachedV4 = is_array($set) && !empty($set['widget']['version']) && 'v4' === $set['widget']['version'];
+
+        if (!$cachedV4 && 'EZME' == self::getSetting('widget_include_option')) {
 
             $post = get_post();
 
@@ -454,10 +460,8 @@ class WP
 
         }
 
-        $set = get_option(self::EM_OPTIONS_KEY);
-
         if (is_array($set) && array_key_exists('client_expires', $set) && $set['client_expires'] > $_SERVER['REQUEST_TIME']) {
-            return $set['client'];
+            return self::_renderCachedClient($set);
         }
 
         if (!$set['refresh_token']) {
@@ -471,7 +475,13 @@ class WP
 
             $res = $client->get('/connect/oauth/client');
 
-            self::updateSetting('client', $res['html']);
+            if (is_array($res) && isset($res['widget']['version']) && 'v4' === $res['widget']['version']) {
+                self::updateSetting('widget', $res['widget']);
+                self::removeSetting('client');
+            } else {
+                self::updateSetting('client', $res['html']);
+                self::removeSetting('widget');
+            }
             self::updateSetting('client_expires', ($_SERVER['REQUEST_TIME'] + $res['ttl']));
 
             if (array_key_exists('wp_settings', $res) && is_array($res['wp_settings'])) {
@@ -487,8 +497,43 @@ class WP
             $pre = "<!-- Error when getting client JS from server. Using cached version -->\n";
         }
 
-        return (isset($pre) ? $pre : '') . $set['client'];
+        return (isset($pre) ? $pre : '') . self::_renderCachedClient($set);
 
+    }
+
+    private static function _widgetPaths()
+    {
+        return [
+            'token_deposit' => '/?' . http_build_query([WP::getActionKey() => 'persist-token']),
+            'logout' => '/?' . http_build_query([WP::getActionKey() => 'logout']),
+            'client_refresh' => '/?' . http_build_query([WP::getActionKey() => 'client-refresh']),
+        ];
+    }
+
+    public static function _emitColorStyle()
+    {
+        $colors = self::getSetting('colors');
+        if (is_array($colors) && !empty($colors['primary']['hex'])) {
+            $primary = $colors['primary']['hex'];
+            echo '<style>:root{'
+               . '--ezme-primary:' . esc_attr($primary) . ';'
+               . '--ezme-background-primary:' . esc_attr($primary) . ';'
+               . '}</style>';
+        }
+    }
+
+    private static function _renderCachedClient($set)
+    {
+        if (is_array($set) && !empty($set['widget']['key']) && !empty($set['widget']['url'])) {
+            $paths = self::_widgetPaths();
+            return '<script id="easyme-connect-' . esc_attr($set['widget']['key']) . '"'
+                 . ' src="' . esc_attr($set['widget']['url']) . '"'
+                 . ' data-token-deposit="' . esc_attr($paths['token_deposit']) . '"'
+                 . ' data-logout="' . esc_attr($paths['logout']) . '"'
+                 . ' data-client-refresh="' . esc_attr($paths['client_refresh']) . '"'
+                 . ' async></script>';
+        }
+        return isset($set['client']) ? $set['client'] : '';
     }
 
     public static function loadTranslations()
@@ -499,13 +544,17 @@ class WP
     public static function loadWidgetJS()
     {
 
+        $set = get_option(self::EM_OPTIONS_KEY);
+        if (is_array($set) && !empty($set['widget']['version']) && 'v4' === $set['widget']['version']) {
+            // v4 widget reads its config from data-* attributes on its own <script> tag; the v3 inline
+            // jQuery bridge (window.easymeConnect.app.setConfig / modules.*) has no counterpart in v4.
+            return;
+        }
+
+        $paths = self::_widgetPaths();
         $cfg = [
             'host' => 'wordpress',
-            'paths' => [
-                'token_deposit' => '/?' . http_build_query([WP::getActionKey() => 'persist-token']),
-                'logout' => '/?' . http_build_query([WP::getActionKey() => 'logout']),
-                'client_refresh' => '/?' . http_build_query([WP::getActionKey() => 'client-refresh'])
-            ]
+            'paths' => $paths,
         ];
 
         if (FALSE !== ($colors = self::getSetting('colors')) && is_array($colors) && array_key_exists('primary', $colors) && array_key_exists('hex', $colors['primary']) && $colors['primary']['hex']) {
@@ -637,6 +686,8 @@ class WP
                 });
 
             });
+
+            add_action('wp_head', [__CLASS__, '_emitColorStyle']);
 
             add_action('wp_footer', function () {
                 echo self::getEasyMeClient();
